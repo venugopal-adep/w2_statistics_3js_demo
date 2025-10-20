@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>📊 Probability & Hypothesis Testing Demos</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: white;
+      border-radius: 20px;
+      padding: 60px 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      margin-bottom: 40px;
+      text-align: center;
+      animation: fadeInDown 0.6s ease-out;
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      font-size: 3rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+      font-weight: 800;
+    }
+
+    .tagline {
+      font-size: 1.3rem;
+      color: #555;
+      line-height: 1.6;
+      max-width: 800px;
+      margin: 0 auto 30px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-top: 30px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 0.95rem;
+      color: #777;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2rem;
+      color: white;
+      margin-bottom: 30px;
+      font-weight: 700;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      list-style: none;
+      padding: 0;
+      animation: fadeIn 0.8s ease-out 0.2s both;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .demo-card {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+    }
+
+    .demo-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .demo-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 50px rgba(0,0,0,0.2);
+      border-color: #667eea;
+    }
+
+    .demo-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .demo-number {
+      display: inline-block;
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 36px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .demo-link {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .demo-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .demo-icon {
+      font-size: 1.5rem;
+    }
+
+    .demo-description {
+      color: #666;
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .demo-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+      color: #667eea;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .highlight-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .highlight-card .demo-title {
+      color: white;
+    }
+
+    .highlight-card .demo-description {
+      color: rgba(255,255,255,0.9);
+    }
+
+    .highlight-card .demo-badge {
+      background: rgba(255,255,255,0.2);
+      color: white;
+    }
+
+    .highlight-card .demo-number {
+      background: white;
+      color: #667eea;
+    }
+
+    footer {
+      text-align: center;
+      color: white;
+      padding: 40px 20px;
+      font-size: 1rem;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    footer a {
+      color: white;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2rem;
+      }
+
+      .tagline {
+        font-size: 1.1rem;
+      }
+
+      .hero {
+        padding: 40px 24px;
+      }
+
+      .demo-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        gap: 20px;
+      }
+
+      .stat-number {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>📊 Probability & Hypothesis Testing</h1>
+      <p class="tagline">
+        Interactive educational demos for understanding probability distributions, statistical inference, and hypothesis testing. 
+        Built for students, teachers, and anyone curious about statistics.
+      </p>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-number">7</div>
+          <div class="stat-label">Interactive Demos</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">∞</div>
+          <div class="stat-label">Learning Opportunities</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">100%</div>
+          <div class="stat-label">Free & Open</div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">🎓 Explore the Demos</h2>
+
+    <ul class="demo-grid">
+      <li>
+        <a href="random_variable_demo.html" class="demo-link">
+          <div class="demo-card">
+            <div class="demo-number">1</div>
+            <h3 class="demo-title">
+              <span class="demo-icon">🎲</span>
+              Random Variables
+            </h3>
+            <p class="demo-description">
+              Learn the fundamentals of random variables, notation, and how they represent uncertain outcomes.
+            </p>
+            <span class="demo-badge">Foundations</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="probability_distribution_demo.html" class="demo-link">
+          <div class="demo-card">
+            <div class="demo-number">2</div>
+            <h3 class="demo-title">
+              <span class="demo-icon">📊</span>
+              Probability Distributions
+            </h3>
+            <p class="demo-description">
+              Explore discrete distributions and visualize probability mass functions (PMF) interactively.
+            </p>
+            <span class="demo-badge">Discrete</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="binomial_distribution_demo.html" class="demo-link">
+          <div class="demo-card">
+            <div class="demo-number">3</div>
+            <h3 class="demo-title">
+              <span class="demo-icon">🪙</span>
+              Binomial Distribution
+            </h3>
+            <p class="demo-description">
+              Master binomial distributions with coin flip examples and cumulative probability calculations.
+            </p>
+            <span class="demo-badge">Discrete</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="uniform_distribution_demo.html" class="demo-link">
+          <div class="demo-card">
+            <div class="demo-number">4</div>
+            <h3 class="demo-title">
+              <span class="demo-icon">📏</span>
+              Uniform Distribution
+            </h3>
+            <p class="demo-description">
+              Understand uniform distributions where all outcomes are equally likely.
+            </p>
+            <span class="demo-badge">Continuous</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="normal_playground.html" class="demo-link">
+          <div class="demo-card">
+            <div class="demo-number">5</div>
+            <h3 class="demo-title">
+              <span class="demo-icon">🎮</span>
+              Normal Playground
+            </h3>
+            <p class="demo-description">
+              Interactive sandbox to explore mean, variance, and tail probabilities of normal distributions.
+            </p>
+            <span class="demo-badge">Interactive</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="normal_distribution_demo.html" class="demo-link">
+          <div class="demo-card">
+            <div class="demo-number">6</div>
+            <h3 class="demo-title">
+              <span class="demo-icon">📈</span>
+              Normal Distribution
+            </h3>
+            <p class="demo-description">
+              Deep dive into the standard normal distribution, z-scores, and the 68-95-99.7 rule.
+            </p>
+            <span class="demo-badge">Continuous</span>
+          </div>
+        </a>
+      </li>
+
+      <li>
+        <a href="hypothesis_testing.html" class="demo-link">
+          <div class="demo-card highlight-card">
+            <div class="demo-number">7</div>
+            <h3 class="demo-title">
+              <span class="demo-icon">🎯</span>
+              Hypothesis Testing
+            </h3>
+            <p class="demo-description">
+              Complete walkthrough of hypothesis testing: framework, binomial distribution, alpha, p-values, Type I & II errors, with interactive simulations.
+            </p>
+            <span class="demo-badge">Featured</span>
+          </div>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <footer>
+    <p>
+      Built for teaching probability and hypothesis testing<br>
+      Open the demos locally or deploy with <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>
+    </p>
+  </footer>
+</body>
+</html>

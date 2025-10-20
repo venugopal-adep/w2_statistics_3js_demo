@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Normal Distribution Playground</title>
+	<script src="https://d3js.org/d3.v7.min.js"></script>
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			background: #0a0a0a;
+			overflow: hidden;
+			color: white;
+		}
+
+		.playground {
+			width: 100vw;
+			height: 100vh;
+			position: relative;
+			background: radial-gradient(ellipse at center, #1a1a2e 0%, #16213e 30%, #0f0f0f 100%);
+		}
+
+		/* Mode Selection */
+		.mode-switch {
+			position: absolute;
+			top: 20px;
+			left: 20px;
+			display: flex;
+			gap: 8px;
+			z-index: 100;
+		}
+
+		.mode-btn {
+			background: rgba(255, 255, 255, 0.1);
+			border: 2px solid rgba(255, 255, 255, 0.2);
+			color: white;
+			padding: 10px 16px;
+			border-radius: 20px;
+			cursor: pointer;
+			font-weight: 600;
+			font-size: 14px;
+			transition: all 0.3s ease;
+			backdrop-filter: blur(10px);
+		}
+
+		.mode-btn.active {
+			background: rgba(255, 107, 107, 0.9);
+			border-color: #ff6b6b;
+			transform: scale(1.05);
+			box-shadow: 0 0 20px rgba(255, 107, 107, 0.4);
+		}
+
+		.mode-btn:hover:not(.active) {
+			background: rgba(74, 144, 226, 0.7);
+			border-color: #4a90e2;
+			transform: translateY(-2px);
+		}
+
+		/* Control Panel */
+		.control-panel {
+			position: absolute;
+			top: 20px;
+			right: 20px;
+			background: rgba(0, 0, 0, 0.4);
+			backdrop-filter: blur(15px);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			border-radius: 20px;
+			padding: 20px;
+			width: 280px;
+			z-index: 100;
+		}
+
+		.slider-group {
+			margin: 15px 0;
+		}
+
+		.slider-label {
+			display: block;
+			margin-bottom: 8px;
+			font-weight: 600;
+			color: rgba(255, 255, 255, 0.9);
+			font-size: 14px;
+		}
+
+		.slider {
+			width: 100%;
+			height: 6px;
+			border-radius: 5px;
+			background: rgba(255, 255, 255, 0.2);
+			outline: none;
+			-webkit-appearance: none;
+			appearance: none;
+			cursor: pointer;
+		}
+
+		.slider::-webkit-slider-thumb {
+			appearance: none;
+			-webkit-appearance: none;
+			height: 18px;
+			width: 18px;
+			border-radius: 50%;
+			background: #ff6b6b;
+			cursor: pointer;
+			box-shadow: 0 0 10px rgba(255, 107, 107, 0.6);
+			transition: all 0.2s ease;
+		}
+
+		.slider::-webkit-slider-thumb:hover {
+			transform: scale(1.2);
+			box-shadow: 0 0 15px rgba(255, 107, 107, 0.8);
+		}
+
+		.value-display {
+			background: rgba(255, 255, 255, 0.05);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			border-radius: 8px;
+			padding: 6px 10px;
+			margin-top: 5px;
+			font-family: 'Courier New', monospace;
+			color: #4ecdc4;
+			text-align: center;
+			font-size: 13px;
+		}
+
+		/* Main Visualization */
+		.bell-zone {
+			position: absolute;
+			top: 15%;
+			left: 50%;
+			transform: translateX(-50%);
+			width: 85%;
+			height: 60%;
+		}
+
+		.curve-svg {
+			width: 100%;
+			height: 100%;
+		}
+
+		/* Interactive Elements */
+		.curve-path {
+			fill: none;
+			stroke: #00ff88;
+			stroke-width: 4;
+			filter: drop-shadow(0 0 12px rgba(0, 255, 136, 0.8));
+		}
+
+		.curve-area {
+			fill: url(#bellGradient);
+			opacity: 0.2;
+		}
+
+		.data-particle {
+			fill: #ff6b6b;
+			r: 3;
+			opacity: 0.8;
+		}
+
+		.data-particle.falling {
+			animation: fall 2s ease-in forwards;
+		}
+
+		@keyframes fall {
+			0% {
+				transform: translateY(-50px);
+				opacity: 1;
+			}
+			100% {
+				transform: translateY(200px);
+				opacity: 0.2;
+			}
+		}
+
+		/* Shiny Sphere Styles */
+		.sphere {
+			filter: url(#sphereGlow);
+		}
+
+		.sphere-shadow {
+			fill: rgba(0, 0, 0, 0.3);
+			filter: blur(3px);
+		}
+
+		.sphere-main {
+			transition: all 0.3s ease;
+		}
+
+		.sphere-main:hover {
+			filter: brightness(1.3);
+		}
+
+		@keyframes sphereDrop {
+			0% {
+				transform: translateY(-100px);
+				opacity: 0;
+			}
+			50% {
+				opacity: 1;
+			}
+			80% {
+				transform: translateY(2px);
+			}
+			90% {
+				transform: translateY(-1px);
+			}
+			100% {
+				transform: translateY(0);
+				opacity: 1;
+			}
+		}
+
+		@keyframes spherePulse {
+			0%, 100% {
+				filter: brightness(1);
+			}
+			50% {
+				filter: brightness(1.3);
+			}
+		}
+
+		/* Info Panel */
+		.info-panel {
+			position: absolute;
+			bottom: 20px;
+			left: 20px;
+			right: 20px;
+			background: rgba(0, 0, 0, 0.6);
+			backdrop-filter: blur(15px);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			border-radius: 15px;
+			padding: 20px;
+			text-align: center;
+			transition: all 0.3s ease;
+		}
+
+		.info-title {
+			color: #4ecdc4;
+			margin-bottom: 8px;
+			font-size: 18px;
+		}
+
+		.info-text {
+			color: rgba(255, 255, 255, 0.8);
+			font-size: 14px;
+			line-height: 1.4;
+		}
+
+		/* Probability Zone */
+		.probability-zone {
+			position: absolute;
+			top: 50%;
+			right: 320px;
+			transform: translateY(-50%);
+			background: rgba(0, 0, 0, 0.6);
+			backdrop-filter: blur(15px);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			border-radius: 15px;
+			padding: 20px;
+			width: 220px;
+		}
+
+		.prob-controls {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+
+		.prob-input {
+			background: rgba(255, 255, 255, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			border-radius: 8px;
+			padding: 8px 12px;
+			color: white;
+			font-size: 14px;
+		}
+
+		.prob-result {
+			background: rgba(78, 205, 196, 0.2);
+			border: 1px solid #4ecdc4;
+			border-radius: 8px;
+			padding: 10px;
+			text-align: center;
+			color: #4ecdc4;
+			font-weight: 600;
+			margin-top: 10px;
+		}
+
+		/* Sampling Mode */
+		.sample-generator {
+			position: absolute;
+			top: 80px;
+			left: 20px;
+			background: rgba(0, 0, 0, 0.6);
+			backdrop-filter: blur(15px);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			border-radius: 15px;
+			padding: 15px;
+		}
+
+		.sample-btn {
+			background: rgba(255, 107, 107, 0.8);
+			border: none;
+			color: white;
+			padding: 8px 16px;
+			border-radius: 15px;
+			cursor: pointer;
+			font-size: 12px;
+			font-weight: 600;
+			margin: 3px;
+			transition: all 0.2s ease;
+		}
+
+		.sample-btn:hover {
+			background: rgba(255, 107, 107, 1);
+			transform: scale(1.05);
+		}
+
+		/* Transform Mode */
+		.transform-controls {
+			position: absolute;
+			top: 80px;
+			left: 20px;
+			background: rgba(0, 0, 0, 0.6);
+			backdrop-filter: blur(15px);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			border-radius: 15px;
+			padding: 20px;
+			width: 200px;
+		}
+
+		.transform-btn {
+			background: rgba(138, 43, 226, 0.8);
+			border: none;
+			color: white;
+			padding: 10px 15px;
+			border-radius: 12px;
+			cursor: pointer;
+			font-size: 12px;
+			font-weight: 600;
+			margin: 5px 0;
+			width: 100%;
+			transition: all 0.2s ease;
+		}
+
+		.transform-btn:hover {
+			background: rgba(138, 43, 226, 1);
+			transform: translateY(-1px);
+		}
+
+		/* Hidden initially */
+		.hidden {
+			display: none;
+		}
+
+		/* Empirical Rule Toggle */
+		.empirical-toggle {
+			position: absolute;
+			top: 80px;
+			left: 20px;
+			background: rgba(0, 0, 0, 0.6);
+			backdrop-filter: blur(15px);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			border-radius: 15px;
+			padding: 12px 18px;
+		}
+
+		.empirical-btn {
+			background: rgba(78, 205, 196, 0.8);
+			border: none;
+			color: white;
+			padding: 8px 16px;
+			border-radius: 12px;
+			cursor: pointer;
+			font-size: 12px;
+			font-weight: 600;
+			transition: all 0.2s ease;
+		}
+
+		.empirical-btn.active {
+			background: rgba(255, 215, 0, 0.9);
+			box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+		}
+
+		.empirical-btn:hover {
+			transform: scale(1.05);
+		}
+
+		.empirical-band {
+			opacity: 0.3;
+			transition: opacity 0.5s ease;
+		}
+
+		.empirical-label {
+			font-size: 11px;
+			font-weight: 600;
+			text-anchor: middle;
+		}
+
+		/* Stats display */
+		.stats-overlay {
+			position: absolute;
+			top: 100px;
+			right: 20px;
+			background: rgba(0, 0, 0, 0.4);
+			backdrop-filter: blur(10px);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			border-radius: 12px;
+			padding: 15px;
+			font-size: 12px;
+		}
+
+		.stat-item {
+			display: flex;
+			justify-content: space-between;
+			margin: 5px 0;
+			padding: 3px 0;
+			border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		}
+
+		.stat-label {
+			color: rgba(255, 255, 255, 0.7);
+		}
+
+		.stat-value {
+			color: #4ecdc4;
+			font-weight: 600;
+		}
+	</style>
+</head>
+<body>
+	<div class="playground">
+		<!-- Mode Selection -->
+		<div class="mode-switch">
+			<button class="mode-btn active" data-mode="shape">🎨 Shape</button>
+			<button class="mode-btn" data-mode="sample">🎲 Sample</button>
+			<button class="mode-btn" data-mode="probability">🎯 Area</button>
+			<button class="mode-btn" data-mode="transform">⚡ Transform</button>
+		</div>
+
+		<!-- Control Panel -->
+		<div class="control-panel">
+			<div class="slider-group">
+				<label class="slider-label">Mean (μ): <span id="mean-display">0</span></label>
+				<input type="range" class="slider" id="mean-slider" min="-4" max="4" value="0" step="0.1">
+				<div class="value-display" id="mean-value">0.0</div>
+			</div>
+			<div class="slider-group">
+				<label class="slider-label">Std Dev (σ): <span id="std-display">1</span></label>
+				<input type="range" class="slider" id="std-slider" min="0.2" max="2.5" value="1" step="0.1">
+				<div class="value-display" id="std-value">1.0</div>
+			</div>
+		</div>
+
+		<!-- Main Visualization -->
+		<div class="bell-zone">
+			<svg class="curve-svg" id="main-svg">
+				<defs>
+					<linearGradient id="bellGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+						<stop offset="0%" style="stop-color:#00ff88;stop-opacity:0.4" />
+						<stop offset="100%" style="stop-color:#00ff88;stop-opacity:0.05" />
+					</linearGradient>
+					<filter id="glow">
+						<feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+						<feMerge> 
+							<feMergeNode in="coloredBlur"/>
+							<feMergeNode in="SourceGraphic"/>
+						</feMerge>
+					</filter>
+					<!-- Radial gradient for 3D sphere effect - Hot Pink/Magenta -->
+					<radialGradient id="sphereGradient" cx="35%" cy="35%">
+						<stop offset="0%" style="stop-color:#ffb3ff;stop-opacity:1" />
+						<stop offset="40%" style="stop-color:#ff00ff;stop-opacity:1" />
+						<stop offset="80%" style="stop-color:#cc00cc;stop-opacity:1" />
+						<stop offset="100%" style="stop-color:#660066;stop-opacity:1" />
+					</radialGradient>
+					<!-- Alternative sphere colors - Electric Blue -->
+					<radialGradient id="sphereGradient2" cx="35%" cy="35%">
+						<stop offset="0%" style="stop-color:#ccf0ff;stop-opacity:1" />
+						<stop offset="40%" style="stop-color:#0099ff;stop-opacity:1" />
+						<stop offset="80%" style="stop-color:#0066cc;stop-opacity:1" />
+						<stop offset="100%" style="stop-color:#003366;stop-opacity:1" />
+					</radialGradient>
+					<!-- Vibrant Orange -->
+					<radialGradient id="sphereGradient3" cx="35%" cy="35%">
+						<stop offset="0%" style="stop-color:#ffe6cc;stop-opacity:1" />
+						<stop offset="40%" style="stop-color:#ff6600;stop-opacity:1" />
+						<stop offset="80%" style="stop-color:#cc5200;stop-opacity:1" />
+						<stop offset="100%" style="stop-color:#663300;stop-opacity:1" />
+					</radialGradient>
+					<!-- Hot Red -->
+					<radialGradient id="sphereGradient4" cx="35%" cy="35%">
+						<stop offset="0%" style="stop-color:#ffcccc;stop-opacity:1" />
+						<stop offset="40%" style="stop-color:#ff0033;stop-opacity:1" />
+						<stop offset="80%" style="stop-color:#cc0029;stop-opacity:1" />
+						<stop offset="100%" style="stop-color:#660014;stop-opacity:1" />
+					</radialGradient>
+					<!-- Purple -->
+					<radialGradient id="sphereGradient5" cx="35%" cy="35%">
+						<stop offset="0%" style="stop-color:#e6ccff;stop-opacity:1" />
+						<stop offset="40%" style="stop-color:#9933ff;stop-opacity:1" />
+						<stop offset="80%" style="stop-color:#6600cc;stop-opacity:1" />
+						<stop offset="100%" style="stop-color:#330066;stop-opacity:1" />
+					</radialGradient>
+					<!-- Glow effect for spheres -->
+					<filter id="sphereGlow">
+						<feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+						<feMerge>
+							<feMergeNode in="coloredBlur"/>
+							<feMergeNode in="SourceGraphic"/>
+						</feMerge>
+					</filter>
+					<!-- Specular highlight -->
+					<radialGradient id="specular" cx="30%" cy="30%">
+						<stop offset="0%" style="stop-color:white;stop-opacity:0.8" />
+						<stop offset="50%" style="stop-color:white;stop-opacity:0.3" />
+						<stop offset="100%" style="stop-color:white;stop-opacity:0" />
+					</radialGradient>
+				</defs>
+			</svg>
+		</div>
+
+		<!-- Sample Generator (hidden initially) -->
+		<div class="sample-generator hidden" id="sample-controls">
+			<div style="margin-bottom: 10px; font-size: 14px; font-weight: 600;">Generate Samples</div>
+			<button class="sample-btn" onclick="generateSamples(10)">10</button>
+			<button class="sample-btn" onclick="generateSamples(50)">50</button>
+			<button class="sample-btn" onclick="generateSamples(100)">100</button>
+			<button class="sample-btn" onclick="animateGeneration()">🎬 Animate</button>
+			<button class="sample-btn" onclick="clearSamples()">Clear</button>
+		</div>
+
+		<!-- Empirical Rule Toggle -->
+		<div class="empirical-toggle hidden" id="empirical-controls">
+			<button class="empirical-btn active" id="empirical-btn" onclick="toggleEmpirical()">📊 68-95-99.7 Rule</button>
+		</div>
+
+		<!-- Probability Zone (hidden initially) -->
+		<div class="probability-zone hidden" id="prob-zone">
+			<div style="margin-bottom: 12px; font-size: 14px; font-weight: 600; text-align: center;">Find Area</div>
+			<div class="prob-controls">
+				<div style="font-size: 12px; color: rgba(255,255,255,0.7); display:flex; justify-content:space-between; align-items:center;">
+					<span>From:</span>
+					<span id="prob-from-display" style="font-family: monospace;">-1.0</span>
+				</div>
+				<input type="range" class="prob-input" id="prob-from-slider" min="-6" max="6" step="0.1" value="-1">
+				<input type="number" class="prob-input" id="prob-from" value="-1" step="0.1">
+				<div style="font-size: 12px; color: rgba(255,255,255,0.7); display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+					<span>To:</span>
+					<span id="prob-to-display" style="font-family: monospace;">1.0</span>
+				</div>
+				<input type="range" class="prob-input" id="prob-to-slider" min="-6" max="6" step="0.1" value="1">
+				<input type="number" class="prob-input" id="prob-to" value="1" step="0.1">
+				<div class="prob-result">
+					Area: <span id="prob-area">0.68</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Transform Controls (hidden initially) -->
+		<div class="transform-controls hidden" id="transform-controls">
+			<div style="margin-bottom: 12px; font-size: 14px; font-weight: 600;">Transformations</div>
+			<button class="transform-btn" onclick="standardize()">Standardize (Z)</button>
+			<button class="transform-btn" onclick="shiftRight()">Shift Right</button>
+			<button class="transform-btn" onclick="stretch()">Stretch</button>
+			<button class="transform-btn" onclick="compress()">Compress</button>
+			<button class="transform-btn" onclick="reset()">Reset</button>
+		</div>
+
+		<!-- Stats Overlay -->
+		<div class="stats-overlay">
+			<div class="stat-item">
+				<span class="stat-label">Mean (μ):</span>
+				<span class="stat-value" id="stats-mean">0.0</span>
+			</div>
+			<div class="stat-item">
+				<span class="stat-label">Std Dev (σ):</span>
+				<span class="stat-value" id="stats-std">1.0</span>
+			</div>
+			<div class="stat-item">
+				<span class="stat-label">Variance (σ²):</span>
+				<span class="stat-value" id="stats-var">1.0</span>
+			</div>
+			<div class="stat-item">
+				<span class="stat-label">68% Range:</span>
+				<span class="stat-value" id="stats-68">[-1, 1]</span>
+			</div>
+		</div>
+
+		<!-- Info Panel -->
+		<div class="info-panel" id="info-panel">
+			<div class="info-title" id="info-title">🎨 Shape Your Bell Curve</div>
+			<div class="info-text" id="info-text">Drag the sliders to change the shape! Mean moves it left/right, Standard Deviation makes it wider/narrower.</div>
+		</div>
+	</div>
+
+	<script src="normal_playground.js"></script>
+</body>
+</html>

@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Complete Guide: Binomial, Alpha, Type I & II Errors</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            background: white;
+            border: 3px solid #667eea;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #667eea;
+            transition: all 0.3s;
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Content Sections */
+        .section {
+            background: #f0f4ff;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 3px solid #667eea;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .section p, .section li {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .formula-box {
+            background: white;
+            border: 3px solid #667eea;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.2em;
+        }
+
+        .formula-box h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .math-display {
+            text-align: center;
+            font-size: 1.3em;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .highlight {
+            background: yellow;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .emphasis {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 3px solid #ff9966;
+            font-size: 1.3em;
+            line-height: 1.8;
+        }
+
+        .example-box {
+            background: linear-gradient(135deg, #96fbc4 0%, #f9f586 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 3px solid #4CAF50;
+        }
+
+        .example-box h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+            font-size: 1.4em;
+        }
+
+        /* Controls */
+        .controls {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 3px solid #667eea;
+        }
+
+        .slider-container {
+            margin: 20px 0;
+        }
+
+        .slider-label {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            background: #d3d3d3;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        .value-display {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 3px solid #667eea;
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-card .label {
+            font-size: 1.1em;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        /* Buttons */
+        .button-big {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .button-big:hover {
+            transform: scale(1.05);
+        }
+
+        .button-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .scenario-btn {
+            background: white;
+            border: 3px solid #667eea;
+            padding: 20px 30px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            transition: all 0.3s;
+            min-width: 250px;
+        }
+
+        .scenario-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .scenario-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #764ba2;
+        }
+
+        .scenario-btn small {
+            font-size: 0.8em;
+            opacity: 0.9;
+        }
+
+        /* Chart */
+        .chart-area {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        #binomial-chart {
+            width: 100%;
+            height: 500px;
+            min-height: 400px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+
+        table th, table td {
+            border: 2px solid #667eea;
+            padding: 12px;
+            text-align: center;
+        }
+
+        table th {
+            background: #667eea;
+            color: white;
+        }
+
+        table tr:nth-child(even) {
+            background: #f0f4ff;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-card {
+            background: white;
+            border: 3px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .info-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .type1-card {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            border-color: #f44336;
+        }
+
+        .type1-card h3 {
+            color: #d32f2f;
+        }
+
+        .type2-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-color: #2196F3;
+        }
+
+        .type2-card h3 {
+            color: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Hypothesis Testing</h1>
+        <p class="subtitle">Hypothesis Testing Framework → Binomial Distribution → Alpha → Type I & II Errors</p>
+
+                <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-button active" onclick="switchTab(0)">
+                🎓 Hypothesis Testing
+            </button>
+            <button class="tab-button" onclick="switchTab(1)">
+                📊 Binomial Distribution
+            </button>
+            <button class="tab-button" onclick="switchTab(2)">
+                ⚖️ Alpha (α)
+            </button>
+            <button class="tab-button" onclick="switchTab(3)">
+                📈 P-Value
+            </button>
+            <button class="tab-button" onclick="switchTab(4)">
+                🚨 Type I Error
+            </button>
+            <button class="tab-button" onclick="switchTab(5)">
+                💤 Type II Error
+            </button>
+            <button class="tab-button" onclick="switchTab(6)">
+                🎮 Interactive Demo
+            </button>
+        </div>
+
+        <!-- Tab 0: Hypothesis Testing Introduction -->
+        <div class="tab-content active" id="tab-0">
+            <div class="section">
+                <h2>🎓 Introduction to Hypothesis Testing</h2>
+                <p style="font-size: 1.3em;">
+                    Hypothesis testing is a statistical method to make decisions based on data. It starts with a question and follows a systematic process.
+                </p>
+            </div>
+
+            <div class="formula-box" style="background: #e8f5e9; border-color: #4CAF50;">
+                <h3>📋 The Framework</h3>
+                <svg width="100%" height="350" viewBox="0 0 1200 350" style="background: white; border-radius: 10px;">
+                    <ellipse cx="200" cy="100" rx="150" ry="80" fill="none" stroke="#2196F3" stroke-width="3"/>
+                    <text x="200" y="80" text-anchor="middle" font-size="18" font-weight="bold">Question of Interest</text>
+                    <text x="200" y="105" text-anchor="middle" font-size="14">e.g. Has the new online Ad</text>
+                    <text x="200" y="125" text-anchor="middle" font-size="14">increased conversion rates</text>
+                    <text x="200" y="145" text-anchor="middle" font-size="14">for an E-commerce website?</text>
+                    <path d="M 350 100 L 480 100" fill="none" stroke="#2196F3" stroke-width="4" marker-end="url(#arrowblue)"/>
+                    <rect x="480" y="40" width="300" height="120" rx="15" fill="none" stroke="#2196F3" stroke-width="3"/>
+                    <text x="630" y="70" text-anchor="middle" font-size="18" font-weight="bold">Hypotheses about the</text>
+                    <text x="630" y="95" text-anchor="middle" font-size="18" font-weight="bold">population parameter(s)</text>
+                    <text x="630" y="135" text-anchor="middle" font-size="14" fill="#666">Define H₀ and Hₐ</text>
+                    <path d="M 500 160 L 350 250" fill="none" stroke="#2196F3" stroke-width="4" marker-end="url(#arrowblue)"/>
+                    <path d="M 750 160 L 900 250" fill="none" stroke="#2196F3" stroke-width="4" marker-end="url(#arrowblue)"/>
+                    <rect x="50" y="250" width="300" height="90" rx="15" fill="#e3f2fd" stroke="#2196F3" stroke-width="3"/>
+                    <text x="200" y="275" text-anchor="middle" font-size="16" font-weight="bold">Null Hypothesis (H₀)</text>
+                    <text x="200" y="300" text-anchor="middle" font-size="15" fill="#1976D2">The status quo</text>
+                    <text x="200" y="325" text-anchor="middle" font-size="13" fill="#666">e.g. The new Ad has not increased</text>
+                    <rect x="850" y="250" width="300" height="90" rx="15" fill="#fff3e0" stroke="#FF9800" stroke-width="3"/>
+                    <text x="1000" y="275" text-anchor="middle" font-size="16" font-weight="bold">Alternative Hypothesis (Hₐ)</text>
+                    <text x="1000" y="300" text-anchor="middle" font-size="15" fill="#F57C00">The research hypothesis</text>
+                    <text x="1000" y="325" text-anchor="middle" font-size="13" fill="#666">e.g. The new Ad has increased</text>
+                    <defs>
+                        <marker id="arrowblue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#2196F3"/>
+                        </marker>
+                    </defs>
+                </svg>
+            </div>
+
+            <div class="comparison-grid">
+                <div class="info-card" style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border-color: #2196F3;">
+                    <h3 style="color: #1565C0;">🔵 Null Hypothesis (H₀)</h3>
+                    <p style="font-size: 1.1em; margin: 15px 0;">
+                        <strong>Definition:</strong> The default assumption - no effect, no difference, status quo
+                    </p>
+                    <p style="font-size: 1.05em; margin: 10px 0;">
+                        <strong>Examples:</strong> • The coin is fair (p = 0.5) • The drug has no effect • Mean = 100
+                    </p>
+                    <p style="font-size: 1.05em; margin: 10px 0; color: #d32f2f;">
+                        <strong>⚠️ We try to REJECT H₀</strong>
+                    </p>
+                </div>
+                <div class="info-card" style="background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); border-color: #FF9800;">
+                    <h3 style="color: #E65100;">🟠 Alternative Hypothesis (Hₐ)</h3>
+                    <p style="font-size: 1.1em; margin: 15px 0;">
+                        <strong>Definition:</strong> What you're trying to prove - there IS an effect or difference
+                    </p>
+                    <p style="font-size: 1.05em; margin: 10px 0;">
+                        <strong>Examples:</strong> • The coin is biased (p ≠ 0.5) • The drug does work • Mean ≠ 100
+                    </p>
+                    <p style="font-size: 1.05em; margin: 10px 0; color: #2e7d32;">
+                        <strong>✅ We hope to ACCEPT Hₐ</strong>
+                    </p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔄 Hypothesis Testing Steps</h2>
+                <p style="font-size: 1.2em; margin-bottom: 20px;">Follow this systematic process from your question to a decision:</p>
+            </div>
+
+            <div style="background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin: 20px 0;">
+                <svg width="100%" height="650" viewBox="0 0 1100 650">
+                    <rect x="300" y="20" width="500" height="50" rx="10" fill="#2196F3"/>
+                    <text x="550" y="50" text-anchor="middle" font-size="18" font-weight="bold" fill="white">1. Formulate H₀ and Hₐ</text>
+                    <path d="M 550 70 L 550 100" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+                    <rect x="300" y="100" width="500" height="50" rx="10" fill="#2196F3"/>
+                    <text x="550" y="130" text-anchor="middle" font-size="18" font-weight="bold" fill="white">2. Select Appropriate Test</text>
+                    <path d="M 550 150 L 550 180" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+                    <rect x="300" y="180" width="500" height="50" rx="10" fill="#2196F3"/>
+                    <text x="550" y="210" text-anchor="middle" font-size="18" font-weight="bold" fill="white">3. Set Level of Significance, α</text>
+                    <path d="M 550 230 L 550 260" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+                    <rect x="200" y="260" width="700" height="50" rx="10" fill="#2196F3"/>
+                    <text x="550" y="290" text-anchor="middle" font-size="18" font-weight="bold" fill="white">4. Collect Data and Calculate Test Statistic</text>
+                    <path d="M 400 310 L 250 360" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+                    <path d="M 700 310 L 850 360" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+                    <rect x="50" y="360" width="400" height="50" rx="10" fill="#4CAF50"/>
+                    <text x="250" y="390" text-anchor="middle" font-size="16" font-weight="bold" fill="white">Determine p-value</text>
+                    <path d="M 250 410 L 250 440" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+                    <rect x="50" y="440" width="400" height="50" rx="10" fill="#4CAF50"/>
+                    <text x="250" y="465" text-anchor="middle" font-size="15" font-weight="bold" fill="white">Compare with α</text>
+                    <text x="250" y="482" text-anchor="middle" font-size="12" fill="white">If p-value < α, reject H₀</text>
+                    <rect x="650" y="360" width="400" height="50" rx="10" fill="#FF9800"/>
+                    <text x="850" y="390" text-anchor="middle" font-size="16" font-weight="bold" fill="white">Determine Critical Value</text>
+                    <path d="M 850 410 L 850 440" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+                    <rect x="650" y="440" width="400" height="50" rx="10" fill="#FF9800"/>
+                    <text x="850" y="465" text-anchor="middle" font-size="15" font-weight="bold" fill="white">Compare with Test Statistic</text>
+                    <text x="850" y="482" text-anchor="middle" font-size="12" fill="white">If |Test Stat| > Critical, reject H₀</text>
+                    <path d="M 250 490 L 400 540" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+                    <path d="M 850 490 L 700 540" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+                    <rect x="300" y="540" width="500" height="50" rx="10" fill="#9C27B0"/>
+                    <text x="550" y="570" text-anchor="middle" font-size="18" font-weight="bold" fill="white">5. Reject or Do Not Reject H₀</text>
+                    <path d="M 550 590 L 550 610" stroke="#333" stroke-width="3" marker-end="url(#arrow)"/>
+                    <text x="550" y="635" text-anchor="middle" font-size="16" font-weight="bold" fill="#9C27B0">Draw Conclusion</text>
+                    <defs>
+                        <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#333"/>
+                        </marker>
+                    </defs>
+                </svg>
+            </div>
+
+            <div class="emphasis">
+                <strong style="font-size: 1.4em;">🎯 Two Methods, Same Goal:</strong><br><br>
+                <div class="comparison-grid" style="margin-top: 15px;">
+                    <div class="info-card" style="background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 100%); border-color: #4CAF50;">
+                        <h3 style="color: #2E7D32;">📈 P-Value Method</h3>
+                        <p style="font-size: 1.05em;">
+                            1. Calculate p-value from data<br>
+                            2. Compare: p-value vs α<br>
+                            3. If p-value < α → Reject H₀<br><br>
+                            <strong>More common in modern software</strong>
+                        </p>
+                    </div>
+                    <div class="info-card" style="background: linear-gradient(135deg, #ffe0b2 0%, #ffcc80 100%); border-color: #FF9800;">
+                        <h3 style="color: #E65100;">📏 Critical Value Method</h3>
+                        <p style="font-size: 1.05em;">
+                            1. Find critical value from α<br>
+                            2. Calculate test statistic<br>
+                            3. If |Test Stat| > Critical → Reject H₀<br><br>
+                            <strong>Traditional textbook approach</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="example-box">
+                <h3>🎯 Our Coin Example Throughout This Guide</h3>
+                <p style="font-size: 1.15em;">
+                    <strong>Question:</strong> Is this coin fair or trick?<br><br>
+                    <strong>H₀:</strong> The coin is fair (p = 0.5) | <strong>Hₐ:</strong> The coin is trick (p ≠ 0.5)<br><br>
+                    <strong>Test:</strong> Binomial test | <strong>α:</strong> 5%<br>
+                    <strong>Data:</strong> Flip coin 10 times, count heads<br>
+                    <strong>Decision Rule:</strong> If 8+ heads, reject H₀<br><br>
+                    <strong style="color: #d32f2f;">⚠️ But we can make errors!</strong><br>
+                    • Type I: Coin is fair, but we call it trick (False Alarm)<br>
+                    • Type II: Coin is trick, but we call it fair (Missed Detection)
+                </p>
+            </div>
+        </div>
+
+        <!-- Tab 1: Binomial Distribution -->
+        <div class="tab-content" id="tab-1">
+            <div class="section">
+                <h2>📊 Binomial Distribution</h2>
+                <p><strong>Question:</strong> If I flip a coin n times, what's the probability of getting exactly k heads?</p>
+            </div>
+
+            <div class="formula-box">
+                <h3>The Binomial Formula</h3>
+                <div class="math-display">
+                    \[ P(X = k) = \binom{n}{k} \cdot p^k \cdot (1-p)^{n-k} \]
+                </div>
+                <p><strong>Where:</strong></p>
+                <ul style="margin-left: 30px; margin-top: 15px;">
+                    <li>\( n \) = number of trials (coin flips)</li>
+                    <li>\( k \) = number of successes (heads) we want</li>
+                    <li>\( p \) = probability of success on each trial (0.5 for fair coin)</li>
+                    <li>\( \binom{n}{k} \) = combinations = \(\frac{n!}{k!(n-k)!}\)</li>
+                </ul>
+            </div>
+
+            <div class="example-box">
+                <h3>📝 Example: P(exactly 8 heads in 10 flips)</h3>
+                <div class="math-display">
+                    \[ \binom{10}{8} = \frac{10!}{8! \cdot 2!} = 45 \]
+                </div>
+                <div class="math-display">
+                    \[ P(X=8) = 45 \times (0.5)^8 \times (0.5)^2 \]
+                </div>
+                <div class="math-display">
+                    \[ P(X=8) = 45 \times 0.00390625 \times 0.25 = 0.044 \]
+                </div>
+                <p style="text-align: center; font-size: 1.3em; margin-top: 15px;">
+                    <strong class="highlight">P(X=8) = 4.4%</strong>
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>📈 Cumulative Probability</h2>
+                <p>What if we want P(X ≥ 8) instead of P(X = 8)?</p>
+                <div class="math-display">
+                    \[ P(X \geq 8) = P(X=8) + P(X=9) + P(X=10) \]
+                </div>
+                <div class="math-display">
+                    \[ P(X \geq 8) = 4.4\% + 1.0\% + 0.1\% = 5.5\% \]
+                </div>
+            </div>
+
+            <div class="emphasis">
+                <strong>🎯 Key Point:</strong><br><br>
+                The binomial distribution tells us how likely different outcomes are when we flip coins!<br>
+                This is the foundation for understanding hypothesis testing.
+            </div>
+        </div>
+
+        <!-- Tab 2: Alpha -->
+        <div class="tab-content" id="tab-2">
+            <div class="section">
+                <h2>⚖️ What is Alpha (α)?</h2>
+                <p><strong>Alpha</strong> is your <span class="highlight">significance level</span> - how strict you want to be.</p>
+            </div>
+
+            <div class="formula-box">
+                <h3>Alpha as Cumulative Probability</h3>
+                <div class="math-display">
+                    \[ \alpha = P(X \geq k_{\text{cutoff}} \mid H_0 \text{ is true}) \]
+                </div>
+                <p style="margin-top: 15px;">
+                    Where \( k_{\text{cutoff}} \) is the rejection threshold (e.g., 8 or more heads)
+                </p>
+            </div>
+
+            <div class="example-box">
+                <h3>📝 Example: Setting α = 5%</h3>
+                <p style="font-size: 1.2em;">
+                    <strong>Step 1:</strong> You decide "I'm okay with false alarms 5% of the time"<br>
+                    → This is your \( \alpha = 0.05 \)<br><br>
+                    
+                    <strong>Step 2:</strong> Find the cutoff in binomial distribution<br>
+                    → \( P(X \geq 8) = 5.5\% \approx 5\% \)<br><br>
+                    
+                    <strong>Step 3:</strong> Your rule becomes:<br>
+                    → <span class="highlight">"8 or more heads = reject H₀"</span>
+                </p>
+            </div>
+
+            <div class="emphasis">
+                <strong style="font-size: 1.4em;">The Connection:</strong><br><br>
+                <div class="math-display">
+                    \[ \text{Alpha (α)} \xrightarrow{\text{determines}} \text{Rejection Rule} \xrightarrow{\text{defines}} \text{Critical Region} \]
+                </div>
+                <br>
+                <strong>Example:</strong><br>
+                • α = 1% → Very strict → Only reject with 10 heads<br>
+                • α = 5% → Balanced → Reject with 8+ heads<br>
+                • α = 10% → Loose → Reject with 7+ heads
+            </div>
+
+            <div class="section">
+                <h2>🎯 Choosing Alpha</h2>
+                <p><strong>Common Values:</strong></p>
+                <ul style="margin-left: 30px;">
+                    <li>\( \alpha = 0.01 \) (1%) - Very conservative (medical trials)</li>
+                    <li>\( \alpha = 0.05 \) (5%) - Standard in most research</li>
+                    <li>\( \alpha = 0.10 \) (10%) - More exploratory research</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tab 3: P-Value -->
+        <div class="tab-content" id="tab-3">
+            <div class="section">
+                <h2>📈 What is a P-Value?</h2>
+                <p style="font-size: 1.3em;">
+                    <strong>P-value</strong> is the probability of getting your observed result (or more extreme) if H₀ is true.
+                </p>
+            </div>
+
+            <div class="formula-box">
+                <h3>Mathematical Definition</h3>
+                <div class="math-display">
+                    \[ \text{p-value} = P(X \geq k_{\text{observed}} \mid H_0 \text{ is true}) \]
+                </div>
+                <p style="margin-top: 15px;">
+                    Where \( k_{\text{observed}} \) is what you actually got in your experiment
+                </p>
+            </div>
+
+            <div class="comparison-grid">
+                <div class="info-card" style="background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%); border-color: #fbc02d;">
+                    <h3 style="color: #f57f17;">⚖️ Alpha (α)</h3>
+                    <ul style="margin-left: 20px; font-size: 1.1em;">
+                        <li><strong>Decided BEFORE</strong> the experiment</li>
+                        <li>Your "strictness level"</li>
+                        <li>Sets the rejection rule</li>
+                        <li>Example: α = 5%</li>
+                        <li>Fixed threshold</li>
+                    </ul>
+                </div>
+                <div class="info-card" style="background: linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%); border-color: #0288d1;">
+                    <h3 style="color: #01579b;">📈 P-Value</h3>
+                    <ul style="margin-left: 20px; font-size: 1.1em;">
+                        <li><strong>Calculated AFTER</strong> the experiment</li>
+                        <li>How extreme is your result?</li>
+                        <li>Based on actual data</li>
+                        <li>Example: p = 1.1%</li>
+                        <li>Varies with each test</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="example-box">
+                <h3>📝 Example: You flip a coin 10 times and get 9 heads</h3>
+                <p style="font-size: 1.2em;">
+                    <strong>Calculate P-value:</strong><br>
+                    → How likely is it to get 9 or more heads with a fair coin?<br><br>
+                    
+                    <div class="math-display">
+                        \[ \text{p-value} = P(X \geq 9) = P(X=9) + P(X=10) \]
+                    </div>
+                    <div class="math-display">
+                        \[ \text{p-value} = 1.0\% + 0.1\% = 1.1\% \]
+                    </div>
+                    <br>
+                    
+                    <strong>Interpretation:</strong><br>
+                    "If the coin is really fair, there's only a 1.1% chance of getting 9+ heads."<br>
+                    That's pretty rare! 🤔
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>🎯 The Decision Rule</h2>
+                <div class="formula-box">
+                    <h3>Compare P-value to Alpha</h3>
+                    <div class="math-display">
+                        \[ \text{If } p\text{-value} < \alpha \implies \text{Reject } H_0 \]
+                    </div>
+                    <div class="math-display">
+                        \[ \text{If } p\text{-value} \geq \alpha \implies \text{Fail to Reject } H_0 \]
+                    </div>
+                </div>
+
+                <div class="example-box">
+                    <h3>📝 Continuing our example:</h3>
+                    <p style="font-size: 1.2em;">
+                        • You got 9 heads → p-value = 1.1%<br>
+                        • Your alpha = 5%<br>
+                        • Compare: 1.1% < 5% ✅<br>
+                        • <strong>Decision: Reject H₀!</strong> (Call it a trick coin)<br><br>
+                        
+                        <strong>Why?</strong><br>
+                        The result is so extreme (p = 1.1%) that it falls in the rejection region (α = 5%)
+                    </p>
+                </div>
+            </div>
+
+            <div class="emphasis">
+                <strong style="font-size: 1.5em;">🔑 THE BIG PICTURE:</strong><br><br>
+                <div class="math-display">
+                    \[ \boxed{\text{P-value tells you HOW extreme your data is}} \]
+                </div>
+                <div class="math-display">
+                    \[ \boxed{\text{Alpha tells you HOW extreme is "extreme enough"}} \]
+                </div>
+                <br>
+                <strong>Visual Analogy:</strong><br>
+                • Alpha = The finish line (set before the race)<br>
+                • P-value = How far you ran (measured after)<br>
+                • If you pass the finish line (p < α), you win! (reject H₀)
+            </div>
+
+            <div class="section">
+                <h2>📊 Visual Representation</h2>
+                <p>Imagine the binomial distribution with α = 5%:</p>
+                <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <svg width="100%" height="200" viewBox="0 0 600 200">
+                        <!-- Distribution curve approximation -->
+                        <path d="M 50 180 Q 150 50, 300 50 T 550 180" fill="none" stroke="#2196F3" stroke-width="3"/>
+                        
+                        <!-- Rejection region (right tail) -->
+                        <rect x="450" y="0" width="150" height="200" fill="rgba(244, 67, 54, 0.2)"/>
+                        <text x="525" y="100" text-anchor="middle" fill="#d32f2f" font-weight="bold">α = 5%</text>
+                        <text x="525" y="120" text-anchor="middle" fill="#d32f2f" font-size="12">Rejection Region</text>
+                        
+                        <!-- Critical value line -->
+                        <line x1="450" y1="0" x2="450" y2="200" stroke="#000" stroke-width="2" stroke-dasharray="5,5"/>
+                        <text x="450" y="195" text-anchor="middle" font-weight="bold">Critical Value</text>
+                        
+                        <!-- Observed value (9 heads) -->
+                        <circle cx="480" cy="90" r="8" fill="#f44336"/>
+                        <line x1="480" y1="0" x2="480" y2="200" stroke="#f44336" stroke-width="3"/>
+                        <text x="480" y="15" text-anchor="middle" fill="#f44336" font-weight="bold">Your data (9 heads)</text>
+                        <text x="480" y="35" text-anchor="middle" fill="#f44336" font-size="14">p-value = 1.1%</text>
+                        
+                        <!-- Arrow showing p-value -->
+                        <path d="M 480 140 L 550 140" stroke="#f44336" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <text x="515" y="160" text-anchor="middle" fill="#f44336" font-size="12">p-value is this area</text>
+                        
+                        <!-- Acceptance region -->
+                        <text x="200" y="100" text-anchor="middle" fill="#4CAF50" font-weight="bold" font-size="18">Acceptance Region</text>
+                        
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#f44336"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+                <p style="text-align: center; font-size: 1.2em; color: #d32f2f; font-weight: bold;">
+                    Since p-value (1.1%) < α (5%), the data falls in the rejection region!
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>💭 Common Misconceptions</h2>
+                <table>
+                    <tr>
+                        <th>❌ WRONG Interpretation</th>
+                        <th>✅ CORRECT Interpretation</th>
+                    </tr>
+                    <tr>
+                        <td>P-value is the probability H₀ is true</td>
+                        <td>P-value is the probability of getting this data IF H₀ is true</td>
+                    </tr>
+                    <tr>
+                        <td>P-value tells you the effect size</td>
+                        <td>P-value only tells you how extreme the data is</td>
+                    </tr>
+                    <tr>
+                        <td>Small p-value means large effect</td>
+                        <td>Small p-value means data is unusual under H₀</td>
+                    </tr>
+                    <tr>
+                        <td>p = 0.05 is "magic"</td>
+                        <td>α = 0.05 is just a convention, not a law</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="example-box">
+                <h3>🎓 Real-World Examples</h3>
+                <p style="font-size: 1.1em;">
+                    <strong>Example 1:</strong> Drug Trial<br>
+                    • H₀: Drug has no effect<br>
+                    • You test it, get amazing results<br>
+                    • p-value = 0.003 (0.3%)<br>
+                    • Meaning: "If drug really doesn't work, only 0.3% chance of seeing these results"<br>
+                    • Since 0.3% < 5% (α), reject H₀ → Drug works! 🎉<br><br>
+                    
+                    <strong>Example 2:</strong> Quality Control<br>
+                    • H₀: Machine produces 50% defective items<br>
+                    • You check 100 items, find 48 defective<br>
+                    • p-value = 0.73 (73%)<br>
+                    • Meaning: "If machine is really at 50%, getting 48 is totally normal"<br>
+                    • Since 73% > 5% (α), fail to reject H₀ → Nothing unusual 😴
+                </p>
+            </div>
+        </div>
+
+        <!-- Tab 4: Type I Error -->
+        <div class="tab-content" id="tab-4">
+            <div class="section type1-card">
+                <h2>🚨 Type I Error (False Alarm)</h2>
+                <p style="font-size: 1.3em;">
+                    <strong>Definition:</strong> Rejecting H₀ when it's actually TRUE
+                </p>
+            </div>
+
+            <div class="formula-box">
+                <h3>Mathematical Definition</h3>
+                <div class="math-display">
+                    \[ \text{Type I Error} = P(\text{Reject } H_0 \mid H_0 \text{ is true}) = \alpha \]
+                </div>
+            </div>
+
+            <div class="example-box">
+                <h3>📝 Coin Example</h3>
+                <p style="font-size: 1.2em;">
+                    1. You have a <strong>FAIR coin</strong> (50% heads) ← H₀ is TRUE<br>
+                    2. You flip it 10 times and get 9 heads<br>
+                    3. Your rule: "8+ heads = trick coin"<br>
+                    4. You say: "It's a trick coin!" ← <strong>WRONG! Type I Error!</strong><br><br>
+                    
+                    <strong>How often does this happen?</strong><br>
+                    → Exactly α = 5.5% of the time
+                </p>
+            </div>
+
+            <div class="emphasis">
+                <strong style="font-size: 1.5em;">🔑 KEY INSIGHT:</strong><br><br>
+                <div class="math-display">
+                    \[ \boxed{\alpha = \text{Type I Error Rate}} \]
+                </div>
+                <br>
+                <strong>Meaning:</strong><br>
+                If you test 100 fair coins with α = 5%,<br>
+                you'll make about 5 false alarms!
+            </div>
+
+            <div class="comparison-grid">
+                <div class="info-card">
+                    <h3>Real-World Examples</h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Convicting an innocent person</li>
+                        <li>Fire alarm with no fire</li>
+                        <li>Pregnancy test says "pregnant" but not</li>
+                        <li>Doctor says "you have disease" but you don't</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>How to Control It</h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Choose smaller α (be more strict)</li>
+                        <li>α = 0.01 → Only 1% false alarms</li>
+                        <li>But: Harder to detect real problems!</li>
+                        <li>Tradeoff with Type II Error</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 5: Type II Error -->
+        <div class="tab-content" id="tab-5">
+            <div class="section type2-card">
+                <h2>💤 Type II Error (Missed Detection)</h2>
+                <p style="font-size: 1.3em;">
+                    <strong>Definition:</strong> Failing to reject H₀ when it's actually FALSE
+                </p>
+            </div>
+
+            <div class="formula-box">
+                <h3>Mathematical Definition</h3>
+                <div class="math-display">
+                    \[ \text{Type II Error} = P(\text{Fail to Reject } H_0 \mid H_0 \text{ is false}) = \beta \]
+                </div>
+                <div class="math-display">
+                    \[ \text{Power} = 1 - \beta = P(\text{Reject } H_0 \mid H_0 \text{ is false}) \]
+                </div>
+            </div>
+
+            <div class="example-box">
+                <h3>📝 Coin Example</h3>
+                <p style="font-size: 1.2em;">
+                    1. You have a <strong>TRICK coin</strong> (70% heads) ← H₀ is FALSE<br>
+                    2. You flip it 10 times and get 7 heads<br>
+                    3. Your rule: "8+ heads = trick coin"<br>
+                    4. You say: "It's fair" ← <strong>WRONG! Type II Error!</strong><br><br>
+                    
+                    <strong>How often does this happen?</strong><br>
+                    → Depends on how "trick" the coin is!<br>
+                    → More trick = easier to catch = lower β
+                </p>
+            </div>
+
+            <div class="emphasis">
+                <strong style="font-size: 1.5em;">🔑 KEY INSIGHTS:</strong><br><br>
+                <div class="math-display">
+                    \[ \boxed{\text{Power} + \beta = 1} \]
+                </div>
+                <br>
+                <strong>Unlike α, we DON'T directly choose β!</strong><br>
+                β depends on:<br>
+                • How different is the true value from H₀?<br>
+                • Sample size (more data = lower β)<br>
+                • Your chosen α (stricter α = higher β)
+            </div>
+
+            <div class="comparison-grid">
+                <div class="info-card">
+                    <h3>Real-World Examples</h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Letting a guilty person go free</li>
+                        <li>Missing a fire (no alarm)</li>
+                        <li>Pregnancy test says "not pregnant" but is</li>
+                        <li>Doctor says "no disease" but you have it</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>How to Reduce It</h3>
+                    <ul style="margin-left: 20px;">
+                        <li>Increase sample size (more flips)</li>
+                        <li>Use larger α (but more Type I errors!)</li>
+                        <li>Improve test sensitivity</li>
+                        <li>Focus on Power = 1 - β</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>⚖️ The Tradeoff</h2>
+                <table>
+                    <tr>
+                        <th>If you...</th>
+                        <th>Type I Error (α)</th>
+                        <th>Type II Error (β)</th>
+                    </tr>
+                    <tr>
+                        <td>Decrease α (more strict)</td>
+                        <td>↓ Decreases</td>
+                        <td>↑ Increases</td>
+                    </tr>
+                    <tr>
+                        <td>Increase α (more loose)</td>
+                        <td>↑ Increases</td>
+                        <td>↓ Decreases</td>
+                    </tr>
+                    <tr>
+                        <td>Increase sample size</td>
+                        <td>Same (α fixed)</td>
+                        <td>↓ Decreases</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab 6: Interactive Demo -->
+        <div class="tab-content" id="tab-6">
+            <div class="section">
+                <h2>🎮 Interactive Simulation</h2>
+                <p>See the concepts in action with real simulations!</p>
+            </div>
+
+            <div class="controls">
+                <div class="slider-container">
+                    <div class="slider-label">Number of Coin Flips (n):</div>
+                    <input type="range" id="n-slider" min="5" max="50" value="10" oninput="updateDemo()">
+                    <div class="value-display" id="n-display">10</div>
+                </div>
+
+                <div class="slider-container">
+                    <div class="slider-label">Alpha Level (%):</div>
+                    <input type="range" id="alpha-slider" min="1" max="20" value="5" oninput="updateDemo()">
+                    <div class="value-display" id="alpha-display">5%</div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="label">Target Alpha:</div>
+                    <div class="number" id="target-alpha-display" style="font-size: 1.8em; color: #ff6b6b;">5%</div>
+                    <div class="label">(What you chose)</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="label">Rejection Rule:</div>
+                    <div class="number" id="rule-display" style="font-size: 1.5em;">≥ 8</div>
+                    <div class="label">heads or more</div>
+                </div>
+
+                <div class="stat-card" style="background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);">
+                    <div class="label">Calculated Alpha (α):</div>
+                    <div class="number" id="calculated-alpha">5.5%</div>
+                    <div class="label">Actual Type I Error Rate</div>
+                </div>
+
+                <div class="stat-card" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                    <div class="label">In 100 Tests:</div>
+                    <div class="number" id="false-alarms-expected">5-6</div>
+                    <div class="label">False Alarms Expected</div>
+                </div>
+            </div>
+
+            <div class="chart-area">
+                <div id="binomial-chart"></div>
+            </div>
+
+            <div class="section">
+                <h2>🔬 Run Simulation</h2>
+                <p><strong>Choose which type of coin to test:</strong></p>
+
+                <div style="display: flex; justify-content: center; gap: 15px; margin: 25px 0; flex-wrap: wrap;">
+                    <button class="scenario-btn active" onclick="selectCoinScenario('fair')" id="fair-scenario">
+                        🪙 Test Fair Coins (H₀ is TRUE)<br>
+                        <small>See Type I Errors</small>
+                    </button>
+                    <button class="scenario-btn" onclick="selectCoinScenario('trick')" id="trick-scenario">
+                        🎭 Test Trick Coins (H₀ is FALSE)<br>
+                        <small>See Type II Errors & Power</small>
+                    </button>
+                </div>
+
+                <div id="coin-scenario-description" class="formula-box" style="background: #e3f2fd; border-color: #2196F3; text-align: center; font-size: 1.2em;">
+                    Testing <strong>FAIR coins</strong> (50% heads). H₀ is TRUE. We'll count Type I Errors (False Alarms).
+                </div>
+
+                <div class="button-container">
+                    <button class="button-big" onclick="runSimulation(100)">
+                        🎲 Test 100 Coins
+                    </button>
+                    <button class="button-big" onclick="runSimulation(1000)">
+                        🔥 Test 1000 Coins
+                    </button>
+                    <button class="button-big" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);" onclick="resetSimulation()">
+                        🔄 Reset
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="label">Total Coins Tested:</div>
+                        <div class="number" id="sim-total">0</div>
+                    </div>
+
+                    <div class="stat-card" style="background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);">
+                        <div class="label">Type I Errors (🚨):</div>
+                        <div class="number" id="sim-type1">0</div>
+                        <div class="label">(False Alarms)</div>
+                    </div>
+
+                    <div class="stat-card" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                        <div class="label">Type II Errors (💤):</div>
+                        <div class="number" id="sim-type2">0</div>
+                        <div class="label">(Missed Problems)</div>
+                    </div>
+
+                    <div class="stat-card" style="background: linear-gradient(135deg, #96fbc4 0%, #f9f586 100%);">
+                        <div class="label">Correct Decisions:</div>
+                        <div class="number" id="sim-correct">0</div>
+                    </div>
+                </div>
+
+                <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                        <div class="label">Observed α (Type I Rate):</div>
+                        <div class="number" id="sim-alpha">0%</div>
+                        <div class="label">Should match theoretical α!</div>
+                    </div>
+
+                    <div class="stat-card" style="background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);">
+                        <div class="label">Observed Power (1-β):</div>
+                        <div class="number" id="sim-power">0%</div>
+                        <div class="label">How often we catch trick coins!</div>
+                    </div>
+
+                    <div class="stat-card" style="background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);">
+                        <div class="label">Observed β (Type II Rate):</div>
+                        <div class="number" id="sim-beta">0%</div>
+                        <div class="label">How often we miss trick coins!</div>
+                    </div>
+                </div>
+
+                <div id="sim-explanation" class="emphasis">
+                    Run the simulation to see results!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="hypothesis_testing.js"></script>
+</body>
+</html>

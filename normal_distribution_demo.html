@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Normal Distribution Interactive Demo</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 98%;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            padding: 20px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .quick-info {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .tabs-nav {
+            display: flex;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 20px;
+            color: white;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .tab-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .tab-button.active {
+            background: white;
+            color: #f5576c;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+            min-height: 600px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Interactive Controls */
+        .control-panel {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .slider-container {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .slider-container h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .control-panel h3 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            text-align: center;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .slider:hover {
+            opacity: 1;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #f5576c;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .value-display {
+            background: #f5576c;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+            display: inline-block;
+            font-size: 1.1em;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            height: 500px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn.primary {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .btn.success {
+            background: linear-gradient(135deg, #a8edea, #00c9ff);
+        }
+
+        .btn.danger {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+        }
+
+        /* Scenario Cards */
+        .scenarios-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .scenario-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .scenario-card:hover {
+            transform: translateY(-5px);
+            border-color: #f5576c;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .scenario-card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .scenario-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .scenario-card h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .scenario-card p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        /* Interactive Elements */
+        .interactive-panel {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .interactive-panel h3 {
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.3em;
+        }
+
+        .action-buttons {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .data-input {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .data-input textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .data-input textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .tab-button {
+                padding: 15px 10px;
+                font-size: 1em;
+            }
+            
+            .tab-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔔 Normal Distribution Lab</h1>
+            <div class="quick-info">
+                <strong>μ</strong> mean × <strong>σ</strong> std dev × <strong>bell curve</strong> = <strong>Normal Magic! ✨</strong>
+            </div>
+        </div>
+
+        <div class="tabs-container">
+            <div class="tabs-nav">
+                <button class="tab-button active" onclick="switchTab('explorer')">📊 Explorer</button>
+                <button class="tab-button" onclick="switchTab('empirical')">📏 Empirical Rule</button>
+                <button class="tab-button" onclick="switchTab('calculator')">🧮 Calculator</button>
+                <button class="tab-button" onclick="switchTab('scenarios')">🌍 Scenarios</button>
+                <button class="tab-button" onclick="switchTab('clt')">🎯 CLT</button>
+                <button class="tab-button" onclick="switchTab('sampling')">📈 Sampling</button>
+                <button class="tab-button" onclick="switchTab('estimation')">🎯 Estimation</button>
+            </div>
+
+            <!-- Explorer Tab -->
+            <div id="explorer" class="tab-content active">
+                <div class="control-panel">
+                    <h3>🎚️ Interactive Normal Distribution Explorer</h3>
+                    <div class="control-grid">
+                        <div class="slider-container">
+                            <h4>Mean (μ)</h4>
+                            <input type="range" class="slider" id="mean-slider" 
+                                   min="-5" max="5" step="0.1" value="0" oninput="updateDistribution()">
+                            <div class="value-display" id="mean-display">0</div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <h4>Standard Deviation (σ)</h4>
+                            <input type="range" class="slider" id="std-slider" 
+                                   min="0.5" max="3" step="0.1" value="1" oninput="updateDistribution()">
+                            <div class="value-display" id="std-display">1</div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn primary" onclick="animateDistribution()">🎭 Animate</button>
+                        <button class="btn success" onclick="compareDistributions()">🔄 Compare</button>
+                        <button class="btn" onclick="resetDistribution()">↺ Reset</button>
+                    </div>
+                </div>
+
+                <div class="chart-container" id="explorer-chart"></div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="current-mean">0</div>
+                        <div class="stat-label">Mean (μ)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="current-std">1</div>
+                        <div class="stat-label">Std Dev (σ)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="current-variance">1</div>
+                        <div class="stat-label">Variance (σ²)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="area-under-curve">100%</div>
+                        <div class="stat-label">Area Under Curve</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empirical Rule Tab -->
+            <div id="empirical" class="tab-content">
+                <div class="interactive-panel">
+                    <h3>📏 68-95-99.7 Rule Interactive Visualization</h3>
+                    <div class="action-buttons">
+                        <button class="btn primary" onclick="showRule('68')">68% Rule</button>
+                        <button class="btn success" onclick="showRule('95')">95% Rule</button>
+                        <button class="btn danger" onclick="showRule('997')">99.7% Rule</button>
+                        <button class="btn" onclick="showAllRules()">Show All</button>
+                    </div>
+                </div>
+
+                <div class="chart-container" id="empirical-chart"></div>
+
+                <div class="stats-grid">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #4CAF50, #45a049);">
+                        <div class="stat-value">68%</div>
+                        <div class="stat-label">Within 1σ</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #2196F3, #1976D2);">
+                        <div class="stat-value">95%</div>
+                        <div class="stat-label">Within 2σ</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #FF9800, #F57C00);">
+                        <div class="stat-value">99.7%</div>
+                        <div class="stat-label">Within 3σ</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #9C27B0, #7B1FA2);">
+                        <div class="stat-value" id="selected-percentage">68%</div>
+                        <div class="stat-label">Selected Range</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculator Tab -->
+            <div id="calculator" class="tab-content">
+                <div class="control-panel">
+                    <h3>🧮 Normal Distribution Calculator</h3>
+                    <div class="control-grid">
+                        <div class="slider-container">
+                            <h4>Distribution Mean (μ)</h4>
+                            <input type="range" class="slider" id="calc-mean" 
+                                   min="0" max="100" step="1" value="50" oninput="updateCalculator()">
+                            <div class="value-display" id="calc-mean-display">50</div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <h4>Standard Deviation (σ)</h4>
+                            <input type="range" class="slider" id="calc-std" 
+                                   min="1" max="20" step="0.5" value="10" oninput="updateCalculator()">
+                            <div class="value-display" id="calc-std-display">10</div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <h4>X Value</h4>
+                            <input type="range" class="slider" id="calc-x" 
+                                   min="0" max="100" step="1" value="60" oninput="updateCalculator()">
+                            <div class="value-display" id="calc-x-display">60</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container" id="calculator-chart"></div>
+
+                <div class="stats-grid">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                        <div class="stat-value" id="z-score">1.0</div>
+                        <div class="stat-label">Z-Score</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #3498db, #2980b9);">
+                        <div class="stat-value" id="probability">84.1%</div>
+                        <div class="stat-label">P(X ≤ value)</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #2ecc71, #27ae60);">
+                        <div class="stat-value" id="pdf-value">0.024</div>
+                        <div class="stat-label">PDF at X</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+                        <div class="stat-value" id="percentile">84th</div>
+                        <div class="stat-label">Percentile</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scenarios Tab -->
+            <div id="scenarios" class="tab-content">
+                <div class="interactive-panel">
+                    <h3>🌍 Real-World Normal Distributions</h3>
+                </div>
+
+                <div class="scenarios-grid">
+                    <div class="scenario-card" onclick="loadScenario('height')">
+                        <div class="scenario-icon">📏</div>
+                        <h4>Human Heights</h4>
+                        <p>Adult male height distribution</p>
+                        <small>μ=175cm, σ=7cm</small>
+                    </div>
+                    
+                    <div class="scenario-card" onclick="loadScenario('iq')">
+                        <div class="scenario-icon">🧠</div>
+                        <h4>IQ Scores</h4>
+                        <p>Intelligence quotient distribution</p>
+                        <small>μ=100, σ=15</small>
+                    </div>
+                    
+                    <div class="scenario-card" onclick="loadScenario('weight')">
+                        <div class="scenario-icon">⚖️</div>
+                        <h4>Birth Weights</h4>
+                        <p>Newborn weight distribution</p>
+                        <small>μ=3.3kg, σ=0.5kg</small>
+                    </div>
+                    
+                    <div class="scenario-card" onclick="loadScenario('temperature')">
+                        <div class="scenario-icon">🌡️</div>
+                        <h4>Body Temperature</h4>
+                        <p>Human body temperature</p>
+                        <small>μ=98.6°F, σ=0.7°F</small>
+                    </div>
+
+                    <div class="scenario-card" onclick="loadScenario('grades')">
+                        <div class="scenario-icon">📊</div>
+                        <h4>Test Scores</h4>
+                        <p>Standardized test results</p>
+                        <small>μ=500, σ=100</small>
+                    </div>
+                    
+                    <div class="scenario-card" onclick="loadScenario('blood')">
+                        <div class="scenario-icon">🩸</div>
+                        <h4>Blood Pressure</h4>
+                        <p>Systolic blood pressure</p>
+                        <small>μ=120mmHg, σ=15mmHg</small>
+                    </div>
+                </div>
+
+                <div class="chart-container" id="scenarios-chart"></div>
+            </div>
+
+            <!-- Central Limit Theorem Tab -->
+            <div id="clt" class="tab-content">
+                <div class="interactive-panel">
+                    <h3>🎯 Central Limit Theorem Interactive Demo</h3>
+                    <p style="text-align: center; color: #333; margin-bottom: 20px;">
+                        Watch how sample means become normally distributed, regardless of population distribution!
+                    </p>
+                </div>
+
+                <div class="control-panel">
+                    <div class="control-grid">
+                        <div class="slider-container">
+                            <h4>Population Distribution</h4>
+                            <select id="clt-distribution" class="slider" onchange="updateCLTDistribution()" style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #ddd;">
+                                <option value="uniform">Uniform</option>
+                                <option value="exponential">Exponential</option>
+                                <option value="bimodal">Bimodal</option>
+                                <option value="skewed">Right Skewed</option>
+                            </select>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <h4>Sample Size (n)</h4>
+                            <input type="range" class="slider" id="clt-sample-size" 
+                                   min="2" max="100" step="1" value="30" oninput="updateCLTParams()">
+                            <div class="value-display" id="clt-sample-size-display">30</div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <h4>Number of Samples</h4>
+                            <input type="range" class="slider" id="clt-num-samples" 
+                                   min="100" max="5000" step="100" value="1000" oninput="updateCLTParams()">
+                            <div class="value-display" id="clt-num-samples-display">1000</div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn primary" onclick="runCLTSimulation()">🎲 Run Simulation</button>
+                        <button class="btn success" onclick="animateCLT()">🎭 Animate CLT</button>
+                        <button class="btn" onclick="resetCLT()">↺ Reset</button>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+                    <div class="chart-container" id="clt-population-chart"></div>
+                    <div class="chart-container" id="clt-sampling-chart"></div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                        <div class="stat-value" id="clt-pop-mean">0</div>
+                        <div class="stat-label">Population Mean (μ)</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                        <div class="stat-value" id="clt-sample-mean">0</div>
+                        <div class="stat-label">Sample Means Mean (x̄)</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+                        <div class="stat-value" id="clt-pop-std">0</div>
+                        <div class="stat-label">Population Std (σ)</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">
+                        <div class="stat-value" id="clt-sem">0</div>
+                        <div class="stat-label">Std Error (σ/√n)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sampling Distribution Tab -->
+            <div id="sampling" class="tab-content">
+                <div class="interactive-panel">
+                    <h3>📈 Sampling Distribution Explorer</h3>
+                    <p style="text-align: center; color: #333; margin-bottom: 20px;">
+                        Compare sampling distributions of different statistics!
+                    </p>
+                </div>
+
+                <div class="control-panel">
+                    <div class="control-grid">
+                        <div class="slider-container">
+                            <h4>Statistic Type</h4>
+                            <select id="sampling-statistic" class="slider" onchange="updateSamplingStatistic()" style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #ddd;">
+                                <option value="mean">Sample Mean</option>
+                                <option value="median">Sample Median</option>
+                                <option value="variance">Sample Variance</option>
+                                <option value="std">Sample Std Dev</option>
+                            </select>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <h4>Population Mean (μ)</h4>
+                            <input type="range" class="slider" id="sampling-pop-mean" 
+                                   min="0" max="100" step="1" value="50" oninput="updateSamplingParams()">
+                            <div class="value-display" id="sampling-pop-mean-display">50</div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <h4>Population Std (σ)</h4>
+                            <input type="range" class="slider" id="sampling-pop-std" 
+                                   min="1" max="20" step="0.5" value="10" oninput="updateSamplingParams()">
+                            <div class="value-display" id="sampling-pop-std-display">10</div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <h4>Sample Size (n)</h4>
+                            <input type="range" class="slider" id="sampling-sample-size" 
+                                   min="5" max="200" step="5" value="30" oninput="updateSamplingParams()">
+                            <div class="value-display" id="sampling-sample-size-display">30</div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <h4>Number of Samples</h4>
+                            <input type="range" class="slider" id="sampling-num-samples" 
+                                   min="100" max="10000" step="100" value="1000" oninput="updateSamplingParams()">
+                            <div class="value-display" id="sampling-num-samples-display">1000</div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn primary" onclick="runSamplingSimulation()">📊 Run Simulation</button>
+                        <button class="btn success" onclick="compareSampleSizes()">🔄 Compare Sample Sizes</button>
+                        <button class="btn" onclick="resetSampling()">↺ Reset</button>
+                    </div>
+                </div>
+
+                <div class="chart-container" id="sampling-chart"></div>
+
+                <div class="stats-grid">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #fa709a, #fee140);">
+                        <div class="stat-value" id="sampling-expected">0</div>
+                        <div class="stat-label">Expected Value</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #30cfd0, #330867);">
+                        <div class="stat-value" id="sampling-actual">0</div>
+                        <div class="stat-label">Actual Mean</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #a8edea, #fed6e3);">
+                        <div class="stat-value" id="sampling-std-error">0</div>
+                        <div class="stat-label">Standard Error</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #ffecd2, #fcb69f);">
+                        <div class="stat-value" id="sampling-ci">0</div>
+                        <div class="stat-label">95% CI Width</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estimation Tab -->
+            <div id="estimation" class="tab-content">
+                <div class="control-panel">
+                    <h3>🎯 Point & Interval Estimation</h3>
+                    
+                    <div class="control-grid">
+                        <div class="slider-container">
+                            <h4>Population Mean (μ)</h4>
+                            <input type="range" class="slider" id="est-pop-mean" 
+                                   min="40" max="60" step="1" value="50" oninput="updateEstimationParams()">
+                            <div class="value-display" id="est-pop-mean-display">50</div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <h4>Population Std Dev (σ)</h4>
+                            <input type="range" class="slider" id="est-pop-std" 
+                                   min="5" max="20" step="1" value="10" oninput="updateEstimationParams()">
+                            <div class="value-display" id="est-pop-std-display">10</div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <h4>Sample Size (n)</h4>
+                            <input type="range" class="slider" id="est-sample-size" 
+                                   min="10" max="200" step="10" value="30" oninput="updateEstimationParams()">
+                            <div class="value-display" id="est-sample-size-display">30</div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <h4>Confidence Level (%)</h4>
+                            <select id="est-confidence-level" class="slider" onchange="updateEstimationParams()" style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #ddd;">
+                                <option value="90">90%</option>
+                                <option value="95" selected>95%</option>
+                                <option value="99">99%</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn primary" onclick="takeSample()">📊 Take 1 Sample</button>
+                        <button class="btn success" onclick="runEstimationSimulation()">▶️ Start Animation (100x)</button>
+                        <button class="btn warning" onclick="stopEstimationAnimation()" style="background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);">⏸️ Stop Animation</button>
+                        <button class="btn" onclick="resetEstimation()">🔄 Reset All</button>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px; margin-bottom: 20px;">
+                    <div class="chart-container" id="estimation-coverage-chart"></div>
+                    <div class="chart-container" id="estimation-intervals-chart"></div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="est-true-mean">50.0</div>
+                        <div class="stat-label">True Population Mean (μ)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="est-sample-mean">--</div>
+                        <div class="stat-label">Point Estimate (x̄)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="est-margin-error">--</div>
+                        <div class="stat-label">Margin of Error</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="est-confidence-interval">--</div>
+                        <div class="stat-label">Confidence Interval</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="est-coverage">--</div>
+                        <div class="stat-label">Coverage Rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="est-samples-taken">0</div>
+                        <div class="stat-label">Samples Taken</div>
+                    </div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; padding: 18px; margin-top: 20px; color: white;">
+                    <h4 style="margin-top: 0; margin-bottom: 12px; font-size: 1.2em;">📚 Understanding Estimation:</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 0.95em;">
+                        <div>
+                            <h5 style="margin-bottom: 8px;">Point Estimation:</h5>
+                            <p style="margin: 4px 0;">• A single best guess of the population parameter</p>
+                            <p style="margin: 4px 0;">• Sample mean (x̄) estimates population mean (μ)</p>
+                            <p style="margin: 4px 0;">• Simple but doesn't show uncertainty</p>
+                        </div>
+                        <div>
+                            <h5 style="margin-bottom: 8px;">Interval Estimation:</h5>
+                            <p style="margin: 4px 0;">• A range of plausible values for the parameter</p>
+                            <p style="margin: 5px 0;">• Shows uncertainty through confidence level</p>
+                            <p style="margin: 5px 0;">• Formula: x̄ ± z*(σ/√n)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="normal_distribution_demo.js"></script>
+</body>
+</html>
